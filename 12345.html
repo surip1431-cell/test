@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatKita - Web App</title>
+    <!-- Link ke Manifest untuk PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#075e54">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header Chat */
+        header {
+            background-color: #075e54;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        header .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #eceff1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #075e54;
+        }
+
+        /* Area Pesan */
+        .chat-container {
+            flex: 1;
+            padding: 80px 20px 80px 20px; /* Jarak untuk header dan footer */
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        /* Pesan dari Kita (Kanan) */
+        .message.sent {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        /* Pesan dari Teman (Kiri) */
+        .message.received {
+            background-color: white;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .message .time {
+            font-size: 10px;
+            color: #777;
+            text-align: right;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Input Bagian Bawah */
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background-color: #f0f0f0;
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        footer input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        footer button {
+            background-color: #075e54;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="avatar">B</div>
+        <div>
+            <h4>Budi (Teman)</h4>
+            <span style="font-size: 12px; color: #d1f2d9;">Online</span>
+        </div>
+    </header>
+
+    <div class="chat-container" id="chatContainer">
+        <!-- Contoh Pesan Awal -->
+        <div class="message received">
+            Halo! Lagi sibuk nggak?
+            <span class="time">10:00</span>
+        </div>
+    </div>
+
+    <footer>
+        <input type="text" id="msgInput" placeholder="Ketik pesan..." autocomplete="off">
+        <button id="sendBtn">➔</button>
+    </footer>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const msgInput = document.getElementById('msgInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function dapatkanWaktu() {
+            const sekarang = new Date();
+            return sekarang.getHours().toString().padStart(2, '0') + ':' + sekarang.getMinutes().toString().padStart(2, '0');
+        }
+
+        function kirimPesan() {
+            const teks = msgInput.value.trim();
+            if (teks === '') return;
+
+            // 1. Buat elemen pesan kita (Sent)
+            const pesanBaru = document.createElement('div');
+            pesanBaru.className = 'message sent';
+            pesanBaru.innerHTML = `${teks} <span class="time">${dapatkanWaktu()}</span>`;
+            
+            chatContainer.appendChild(pesanBaru);
+            msgInput.value = ''; // Kosongkan input
+            chatContainer.scrollTop = chatContainer.scrollHeight; // Auto scroll ke bawah
+
+            // 2. Simulasi Balasan Otomatis dari Teman setelah 1.5 detik
+            setTimeout(() => {
+                const balasan = document.createElement('div');
+                balasan.className = 'message received';
+                balasan.innerHTML = `Wkwk siap! Pesanmu: "${teks}" sudah diterima. <span class="time">${dapatkanWaktu()}</span>`;
+                
+                chatContainer.appendChild(balasan);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 1500);
+        }
+
+        // Event Tombol Klik & Enter
+        sendBtn.addEventListener('click', kirimPesan);
+        msgInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') kirimPesan();
+        });
+
+        // Register Service Worker untuk fitur Web APK (PWA)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+            .then(() => console.log("Service Worker Terdaftar!"))
+            .catch(err => console.log("Gagal Daftar Service Worker:", err));
+        }
+    </script>
+</body>
+</html>
+{
+  "name": "ChatKita Application",
+  "short_name": "ChatKita",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#e5ddd5",
+  "theme_color": "#075e54",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/134/134937.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+// Service Worker Sederhana
+self.addEventListener('fetch', function(event) {
+    // Tetap teruskan request ke jaringan
+    event.respondWith(fetch(event.request));
+});
